@@ -282,6 +282,11 @@ function saveModalEntry(continueAfterSave) {
 }
 
 export function initLedger() {
+  window.addEventListener('ledger:cleared', () => {
+    ledgerEntries = [];
+    renderEntries();
+    window.dispatchEvent(new Event('ledger:changed'));
+  });
   ledgerEntries = loadLedgerEntries();
   saveLedgerEntries(ledgerEntries);
   addLedgerEntry.addEventListener('click', openEntryModal);

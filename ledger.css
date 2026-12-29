@@ -515,3 +515,17 @@ body.ledger-modal-open {
     font-size: 1rem;
   }
 }
+
+.ledger-data-actions[hidden] {
+  display: none;
+}
+
+.btn.ledger-delete {
+  background: #b42318;
+  color: white;
+}
+
+#ledgerDeleteBackup {
+  width: 100%;
+  margin-bottom: 12px;
+}
