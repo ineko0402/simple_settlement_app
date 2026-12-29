@@ -85,3 +85,25 @@ export function saveLedgerCarryovers(carryovers) {
     JSON.stringify(normalizedCarryovers)
   );
 }
+
+export function getLedgerSnapshot() {
+  return {
+    entries: localStorage.getItem(STORAGE_KEY),
+    carryovers: localStorage.getItem(CARRYOVER_STORAGE_KEY)
+  };
+}
+
+export function clearLedger(snapshot) {
+  const current = getLedgerSnapshot();
+  if (current.entries !== snapshot.entries || current.carryovers !== snapshot.carryovers) {
+    throw new Error('帳簿が変更されました。削除内容を確認し直してください。');
+  }
+
+  localStorage.removeItem(STORAGE_KEY);
+  try {
+    localStorage.removeItem(CARRYOVER_STORAGE_KEY);
+  } catch (error) {
+    if (current.entries !== null) localStorage.setItem(STORAGE_KEY, current.entries);
+    throw error;
+  }
+}

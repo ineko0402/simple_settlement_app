@@ -245,9 +245,20 @@
         <button class="btn btn-primary" id="ledgerBackupExport" type="button">完全バックアップ（JSON）</button>
         <button class="btn btn-secondary" id="ledgerCsvExport" type="button">一覧をCSVで出力</button>
         <button class="btn btn-secondary" id="ledgerBackupImport" type="button">バックアップから復元</button>
+        <button class="btn btn-secondary ledger-delete" id="ledgerDelete" type="button">帳簿データをすべて削除…</button>
         <input id="ledgerBackupFile" type="file" accept="application/json,.json" hidden>
       </div>
 
+      <div class="ledger-import-preview" id="ledgerDeletePreview" hidden>
+        <h3>すべての帳簿データを削除しますか？</h3>
+        <dl id="ledgerDeleteDetails"></dl>
+        <p class="ledger-import-warning">全期間の明細と繰越を削除します。設定は残ります。元に戻せないため、事前にバックアップの保存をおすすめします。</p>
+        <button class="btn btn-secondary" id="ledgerDeleteBackup" type="button">バックアップを保存（JSON）</button>
+        <div class="ledger-modal-actions">
+          <button class="btn btn-secondary" id="ledgerDeleteCancel" type="button">キャンセル</button>
+          <button class="btn ledger-delete" id="ledgerDeleteConfirm" type="button">すべて削除</button>
+        </div>
+      </div>
       <div class="ledger-import-preview" id="ledgerImportPreview" hidden>
         <h3>復元内容の確認</h3>
         <dl id="ledgerImportDetails"></dl>

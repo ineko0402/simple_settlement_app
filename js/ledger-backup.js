@@ -1,6 +1,8 @@
 // 帳簿データの完全バックアップ、復元、CSV出力を管理する。
 import { showSnackbar } from './utils.js';
 import {
+  getLedgerSnapshot,
+  clearLedger,
   loadLedgerEntries,
   loadLedgerCarryovers,
   saveLedgerEntries,
@@ -218,12 +220,68 @@ export function initLedgerBackup() {
   const closeButton = document.getElementById('ledgerDataModalClose');
   const fileInput = document.getElementById('ledgerBackupFile');
 
+  const actions = modal.querySelector('.ledger-data-actions');
+  const preview = document.getElementById('ledgerDeletePreview');
+  const deleteButton = document.getElementById('ledgerDelete');
+  const cancelButton = document.getElementById('ledgerDeleteCancel');
+  let snapshot = null;
+
+  function resetDeletion() {
+    snapshot = null;
+    preview.hidden = true;
+    actions.hidden = false;
+  }
+
+  deleteButton.addEventListener('click', () => {
+    cancelImport();
+    try {
+      snapshot = getLedgerSnapshot();
+      const entries = JSON.parse(snapshot.entries ?? '[]');
+      const carryovers = JSON.parse(snapshot.carryovers ?? '{}');
+      const count = Object.keys(carryovers).length;
+      if (!entries.length && !count) {
+        resetDeletion();
+        showSnackbar('削除する帳簿データはありません');
+        return;
+      }
+      const details = document.getElementById('ledgerDeleteDetails');
+      details.replaceChildren();
+      addDetail(details, '入出金明細', `${entries.length}件`);
+      addDetail(details, '繰越データ', `${count}件`);
+      actions.hidden = true;
+      preview.hidden = false;
+      cancelButton.focus();
+    } catch {
+      resetDeletion();
+      showSnackbar('帳簿データを読み込めませんでした。');
+    }
+  });
+  document.getElementById('ledgerDeleteBackup').addEventListener('click', exportBackup);
+  cancelButton.addEventListener('click', () => {
+    resetDeletion();
+    deleteButton.focus();
+  });
+  document.getElementById('ledgerDeleteConfirm').addEventListener('click', () => {
+    if (!snapshot) return;
+    try {
+      clearLedger(snapshot);
+    } catch (error) {
+      closeModal();
+      showSnackbar(error instanceof DOMException ? '帳簿データを削除できませんでした。' : error.message);
+      return;
+    }
+    window.dispatchEvent(new Event('ledger:cleared'));
+    closeModal();
+    showSnackbar('帳簿データをすべて削除しました');
+  });
+
   const openModal = () => {
     modal.hidden = false;
     document.body.classList.add('ledger-modal-open');
     closeButton.focus();
   };
   const closeModal = () => {
+    resetDeletion();
     modal.hidden = true;
     document.body.classList.remove('ledger-modal-open');
     cancelImport();
